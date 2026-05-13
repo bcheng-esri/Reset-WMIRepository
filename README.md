@@ -34,7 +34,7 @@ The script tries the **least destructive** repair path first and only escalates 
 
 ---
 
-## Usage
+## Usage without downloading the script
 
 ### Gentle path (try this first)
 
@@ -42,11 +42,11 @@ The script tries the **least destructive** repair path first and only escalates 
 irm https://raw.githubusercontent.com/bcheng-esri/Reset-WMIRepository/refs/heads/main/Reset-WMIRepository.ps1 | iex
 ```
 
-```powershell
-.\Reset-WMIRepository.ps1
-```
-
 Verifies the repository, attempts salvage, restarts services. Safe to run on most machines.
+
+---
+
+## Usage downloading the script locally
 
 ### Full rebuild
 
