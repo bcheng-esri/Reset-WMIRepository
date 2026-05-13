@@ -39,6 +39,10 @@ The script tries the **least destructive** repair path first and only escalates 
 ### Gentle path (try this first)
 
 ```powershell
+irm https://raw.githubusercontent.com/bcheng-esri/Reset-WMIRepository/refs/heads/main/Reset-WMIRepository.ps1 | iex
+```
+
+```powershell
 .\Reset-WMIRepository.ps1
 ```
 
