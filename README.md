@@ -122,7 +122,6 @@ Attach this log if you're asking for help diagnosing a stubborn machine.
 ## Caveats / warnings
 
 - A destructive reset **removes third-party WMI providers** (antivirus, monitoring agents, etc.). They will usually re-register themselves on next service start or reboot, but in rare cases you may need to reinstall the agent.
-- Do not run on a domain controller without testing first.
 - The backup folder (`Repository.bak_<timestamp>`) is safe to delete after you've confirmed the rebuild worked.
 
 ---
