@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Resets the local WMI repository to resolve SCCM (ConfigMgr) client issues.
 
@@ -47,10 +47,28 @@ param(
 )
 
 #region --- Setup & helpers -------------------------------------------------
-
 $ErrorActionPreference = 'Stop'
-$timestamp = Get-Date -Format 'yyyyMMdd_HHmmss'
-$logFile   = Join-Path $env:WinDir "Temp\Reset-WMIRepository_$timestamp.log"
+# -- Check script execution elevation --
+Write-Host "=== Checking if script executed as administrator ==="
+function Test-Admin {
+    $id = [System.Security.Principal.WindowsIdentity]::GetCurrent()
+    $pr = New-Object System.Security.Principal.WindowsPrincipal($id)
+    return $pr.IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+if (-not (Test-Admin)) {
+    Write-Warning "  ⚠ This script must be run as Administrator. Aborting."
+	Write-Host ""
+    pause
+	exit
+} else {
+    Write-Host "  Script elevated"
+}
+
+# -- Logging Setup --
+$LogFile = "$env:SystemRoot\Temp\Reset-WMIRepository_$(Get-Date -Format 'yyyyMMdd_HHmmss').log"
+if (!(Test-Path "$env:SystemRoot\Temp")) {
+    New-Item -Path "$env:SystemRoot\Temp" -ItemType Directory -Force | Out-Null
+}
 
 function Write-Log {
     param(
@@ -64,12 +82,6 @@ function Write-Log {
         'ERROR' { Write-Host $line -ForegroundColor Red }
         'OK'    { Write-Host $line -ForegroundColor Green }
     }
-}
-
-function Test-Admin {
-    $id = [System.Security.Principal.WindowsIdentity]::GetCurrent()
-    $pr = New-Object System.Security.Principal.WindowsPrincipal($id)
-    return $pr.IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
 function Stop-ServiceSafe {
@@ -116,12 +128,6 @@ Write-Log "===== Reset-WMIRepository started =====" 'INFO'
 Write-Log "Log file: $logFile" 'INFO'
 Write-Log "Computer: $env:COMPUTERNAME   User: $env:USERNAME" 'INFO'
 Write-Log "Parameters: ForceReset=$ForceReset  RepairCCMClient=$RepairCCMClient" 'INFO'
-
-if (-not (Test-Admin)) {
-    Write-Log "This script must be run as Administrator. Aborting." 'ERROR'
-    Stop-Transcript | Out-Null
-    exit 1
-}
 
 #endregion
 
