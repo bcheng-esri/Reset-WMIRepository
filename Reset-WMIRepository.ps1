@@ -230,6 +230,20 @@ if ($needHardReset) {
         }
     }
 
+    # ---- Re-register ExtendedStatus.mof MOF if present ------------------------
+    $MPFPath = "$env:ProgramFiles\Microsoft Policy Platform"
+    if (Test-Path $MPFPath) {
+        Write-Log "Microsoft Policy Platform folder detected. Recompiling ExtendedStatus.mof MOF..." 'INFO'
+        Push-Location $MPFPath
+        try {
+            Get-ChildItem -Include 'ExtendedStatus.mof' -Recurse | ForEach-Object {
+                & mofcomp.exe $_.FullName | Out-Null
+            }
+        } finally {
+            Pop-Location
+        }
+    }
+	
     $verifyFinal = & winmgmt /verifyrepository 2>&1
     Write-Log "Post-reset verify -> $verifyFinal" 'INFO'
     if ($verifyFinal -notmatch 'consistent') {
